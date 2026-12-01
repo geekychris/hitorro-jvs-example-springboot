@@ -129,6 +129,25 @@
         .sub-tab:hover { color: #1e293b; }
         .sub-tab.active { background: white; color: #1e293b; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 
+        /* Engines toggle (header) and Project tab */
+        .engine-toggle { display: flex; gap: 0.5rem; align-items: center; font-size: 0.8rem; color: #94a3b8; margin-left: 1rem; padding-left: 1rem; border-left: 1px solid #475569; }
+        .engine-toggle select { background: #0f172a; color: white; border-color: #475569; font-size: 0.75rem; padding: 0.2rem 0.4rem; }
+        .engine-toggle .engine-flash { color: #22c55e; min-width: 3.5rem; }
+        .proj-controls { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; margin: 0.75rem 0; }
+        .proj-controls > div { display: flex; flex-direction: column; }
+        .proj-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+        .proj-table th { text-align: left; background: #f1f5f9; padding: 0.35rem 0.5rem; position: sticky; top: 0; color: #475569; font-weight: 600; border-bottom: 1px solid #e2e8f0; }
+        .proj-table td { padding: 0.3rem 0.5rem; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+        .proj-table td.v { font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace; white-space: pre-wrap; word-break: break-word; max-width: 420px; }
+        .proj-table td.n { font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace; white-space: nowrap; }
+        .proj-table tr.legacy-only td { background: #fee2e2; }
+        .proj-table tr.plan-only td { background: #dcfce7; }
+        .proj-table tr.moved td.pos { background: #fef3c7; font-weight: 600; }
+        .proj-wrap { max-height: 640px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 0.375rem; }
+        .proj-summary { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0.75rem 0; }
+        .proj-stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.375rem; padding: 0.5rem 0.75rem; font-size: 0.8rem; }
+        .proj-stat b { display: block; font-size: 1rem; color: #1e293b; }
+
         /* Responsive */
         @media (max-width: 768px) {
             .grid, .grid-3, .side-by-side { grid-template-columns: 1fr; }
@@ -147,6 +166,13 @@
         <span class="status-label"><span class="status-dot yellow" id="ts-dot"></span> Types: <span id="ts-count">...</span></span>
         <span class="status-label"><span class="status-dot yellow" id="ollama-dot"></span> Ollama: <span id="ollama-status">...</span></span>
         <span class="status-label"><span class="status-dot yellow" id="search-dot"></span> Index: <span id="search-status">...</span></span>
+        <span class="engine-toggle" title="JVM-wide engine switches; change them while the app runs (/api/admin/engines)">
+            Projection
+            <select id="eng-projection" onchange="setEngines()"><option>LEGACY</option><option>PLAN</option></select>
+            Path
+            <select id="eng-path" onchange="setEngines()"><option>LEGACY</option><option>OPTIMIZED</option><option>NEW</option></select>
+            <span class="engine-flash" id="eng-flash"></span>
+        </span>
     </div>
 </div>
 
@@ -158,6 +184,7 @@
     <div class="tab" data-tab="pipeline">NDJSON Pipeline</div>
     <div class="tab" data-tab="search">Search</div>
     <div class="tab" data-tab="viewer">Index Viewer</div>
+    <div class="tab" data-tab="project">Project</div>
     <div class="tab" data-tab="features">Features</div>
     <div class="tab" data-tab="unittime">Unit Time</div>
     <div class="tab" data-tab="gittools">Git Tools</div>
@@ -948,6 +975,63 @@ Pipelines:
         </div>
     </div>
 
+    <!-- ==================== Project Tab ==================== -->
+    <div id="tab-project" class="hidden">
+        <div class="card">
+            <h2>Project a document to index instructions</h2>
+            <p class="description">
+                Runs the Lucene index projection (the plan <code>JVSLuceneIndexWriter</code> uses) on one document and shows the fields it would add:
+                name, value, Lucene field class, hitorro index method, stored/indexed/tokenized/doc values, and the analyzer for tokenized fields.
+                <b>Legacy</b> and <b>PLAN</b> are the two projection engines (HITORRO-4); the path engine (HITORRO-2) can be chosen too.
+                Running one engine here switches the JVM-wide setting for the duration of the run and puts it back; the header toggle changes it for good.
+                Not shown: <code>_source</code> and <code>_uid</code>, which the writer adds after the projection.
+            </p>
+            <div class="grid">
+                <div>
+                    <div class="proj-controls" style="margin-top:0">
+                        <div style="flex:1;min-width:260px">
+                            <label>Sample document</label>
+                            <select id="proj-sample" onchange="projPickSample()"><option value="">Loading samples...</option></select>
+                        </div>
+                        <div>
+                            <label>Type</label>
+                            <select id="proj-type"><option value="">(from document)</option></select>
+                        </div>
+                    </div>
+                    <label>Document JSON (paste or edit)</label>
+                    <textarea id="proj-doc" style="min-height:320px"></textarea>
+                </div>
+                <div>
+                    <div class="proj-controls" style="margin-top:0">
+                        <div>
+                            <label>Path engine for the run</label>
+                            <select id="proj-path"><option value="CURRENT">current setting</option><option>LEGACY</option><option>OPTIMIZED</option><option>NEW</option></select>
+                        </div>
+                        <div>
+                            <label>Repeat (timing)</label>
+                            <input type="text" id="proj-repeat" value="50" style="width:5rem">
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-secondary" onclick="projRun('LEGACY')">Project with legacy</button>
+                        <button class="btn-amber" onclick="projRun('PLAN')">Project with PLAN</button>
+                        <button class="btn-primary" onclick="projRun('BOTH')">Side by side (legacy vs PLAN)</button>
+                        <button class="btn-secondary" onclick="projRun('CURRENT')">With current engines</button>
+                    </div>
+                    <p class="description" style="font-size:0.8rem">
+                        Times are for the projection only (plan lookup reported separately); the first run of a type under an engine includes building its plan.
+                        Rows in red appear only under legacy, green only under PLAN; a yellow position means the field moved.
+                    </p>
+                    <div id="proj-summary"></div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Index instructions</h2>
+            <div id="proj-result"><span style="color:#94a3b8">Choose a document and run a projection...</span></div>
+        </div>
+    </div>
+
     <!-- ==================== Features Tab ==================== -->
     <div id="tab-features" class="hidden">
         <div class="card">
@@ -1075,6 +1159,7 @@ document.querySelectorAll('.tab').forEach(tab => {
         if (name === 'translate') checkTranslateStatus();
         if (name === 'search') { checkSearchStatus(); loadIndexedFields(); rtLoadStatus(); }
         if (name === 'viewer') { viewerRefreshIndexList(); analyzerLoadOptions(); }
+        if (name === 'project') projInit();
         if (name === 'features') loadFeatureStatus();
         if (name === 'unittime') loadUnitTimeStatus();
         if (name === 'gittools') gtLoadStatus();
@@ -3363,7 +3448,166 @@ async function gtViewDiff(index, hash) {
     } catch(e) { alert(e.message); }
 }
 
+// ─── Engines (header toggle) ──────────────────────────────────────
+const ENGINES_API = '/api/admin/engines';
+
+async function loadEngines() {
+    try {
+        const r = await fetch(ENGINES_API);
+        const e = await r.json();
+        document.getElementById('eng-projection').value = e.projectionEngine;
+        document.getElementById('eng-path').value = e.pathStrategy;
+    } catch (err) {
+        document.getElementById('eng-flash').textContent = 'unavailable';
+    }
+}
+
+async function setEngines() {
+    const flash = document.getElementById('eng-flash');
+    try {
+        const r = await fetch(ENGINES_API, { method: 'PUT', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ projectionEngine: document.getElementById('eng-projection').value,
+                                   pathStrategy: document.getElementById('eng-path').value }) });
+        const e = await r.json();
+        if (!r.ok) throw new Error(e.error || ('HTTP ' + r.status));
+        document.getElementById('eng-projection').value = e.projectionEngine;
+        document.getElementById('eng-path').value = e.pathStrategy;
+        flash.textContent = 'set';
+        setTimeout(() => { flash.textContent = ''; }, 1500);
+    } catch (err) {
+        flash.textContent = 'failed';
+        alert('Could not set engines: ' + err.message);
+        loadEngines();
+    }
+}
+
+// ─── Project tab ──────────────────────────────────────────────────
+let projSamples = [];
+let projInitDone = false;
+
+async function projInit() {
+    loadEngines();
+    if (projInitDone) return;
+    projInitDone = true;
+    try {
+        const types = await api('GET', '/types');
+        const sel = document.getElementById('proj-type');
+        types.filter(t => !t.startsWith('core_')).forEach(t => {
+            const o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o);
+        });
+    } catch (e) { /* type list is optional */ }
+    try {
+        projSamples = await api('GET', '/project/samples');
+        const sel = document.getElementById('proj-sample');
+        sel.innerHTML = '<option value="">(paste your own)</option>';
+        projSamples.forEach((s, i) => {
+            const o = document.createElement('option');
+            o.value = String(i);
+            o.textContent = s.file.replace('.ndjson', '') + ' / ' + (s.did || ('#' + i)) + (s.title ? ' - ' + s.title : '');
+            sel.appendChild(o);
+        });
+        if (projSamples.length) { sel.value = '0'; projPickSample(); }
+    } catch (e) {
+        document.getElementById('proj-sample').innerHTML = '<option value="">(no samples: ' + escapeHtml(e.message) + ')</option>';
+    }
+}
+
+function projPickSample() {
+    const v = document.getElementById('proj-sample').value;
+    if (v === '') return;
+    document.getElementById('proj-doc').value = pretty(projSamples[Number(v)].doc);
+}
+
+async function projRun(engine) {
+    let doc;
+    try { doc = JSON.parse(document.getElementById('proj-doc').value); }
+    catch (e) { showError('proj-result', 'The document is not valid JSON: ' + e.message); return; }
+    const body = {
+        doc: doc,
+        type: document.getElementById('proj-type').value || null,
+        engine: engine,
+        pathStrategy: document.getElementById('proj-path').value,
+        repeat: parseInt(document.getElementById('proj-repeat').value, 10) || 1
+    };
+    showLoading('proj-result', 'Projecting...');
+    document.getElementById('proj-summary').innerHTML = '';
+    try {
+        const r = await api('POST', '/project', body);
+        if (engine === 'BOTH') projRenderCompare(r); else projRenderSingle(r);
+    } catch (e) {
+        showError('proj-result', e.message);
+    }
+}
+
+function projStat(label, value) {
+    return '<div class="proj-stat">' + escapeHtml(label) + '<b>' + escapeHtml(String(value)) + '</b></div>';
+}
+
+function projTiming(r) {
+    const t = r.timing;
+    return t.avgMs.toFixed(3) + ' ms avg / ' + t.minMs.toFixed(3) + ' min / ' + t.firstMs.toFixed(3) + ' first (x' + t.repeat + ')';
+}
+
+function projActions(r) {
+    return Object.entries(r.planActions || {}).map(([k, v]) => k + ' x' + v).join(', ') || '-';
+}
+
+function projFlag(b) { return b ? '&#10003;' : ''; }
+
+function projCells(f) {
+    return '<td class="n">' + escapeHtml(f.name) + '</td>' +
+        '<td class="v">' + escapeHtml(f.value == null ? '' : f.value) + '</td>' +
+        '<td>' + escapeHtml(f.luceneField) + '</td>' +
+        '<td>' + escapeHtml(f.method || '') + (f.lang ? ' <span class="badge badge-blue">' + escapeHtml(f.lang) + '</span>' : '') + '</td>' +
+        '<td>' + projFlag(f.stored) + '</td><td>' + projFlag(f.indexed) + '</td><td>' + projFlag(f.tokenized) + '</td>' +
+        '<td>' + escapeHtml(f.docValues || '') + '</td>' +
+        '<td>' + escapeHtml(f.analyzer || '') + '</td>';
+}
+
+const PROJ_HEAD = '<th>Field</th><th>Value</th><th>Lucene field</th><th>Method</th><th>Stored</th><th>Indexed</th><th>Tokenized</th><th>Doc values</th><th>Analyzer</th>';
+
+function projRenderSingle(r) {
+    document.getElementById('proj-summary').innerHTML = '<div class="proj-summary">' +
+        projStat('Projection engine', r.projectionEngine) + projStat('Path engine', r.pathStrategy) +
+        projStat('Type', r.type) + projStat('Fields', r.fieldCount) +
+        projStat('Time', projTiming(r)) + projStat('Plan lookup', r.timing.planLookupMs.toFixed(3) + ' ms') +
+        '</div><div style="font-size:0.75rem;color:#64748b">Plan actions: ' + escapeHtml(projActions(r)) + '</div>';
+    let html = '<div class="proj-wrap"><table class="proj-table"><thead><tr><th>#</th>' + PROJ_HEAD + '</tr></thead><tbody>';
+    r.fields.forEach(f => { html += '<tr><td class="pos">' + f.pos + '</td>' + projCells(f) + '</tr>'; });
+    html += '</tbody></table></div>';
+    document.getElementById('proj-result').innerHTML = html;
+}
+
+function projRenderCompare(r) {
+    const d = r.diff, L = r.legacy, P = r.plan;
+    const speed = L.timing.avgMs > 0 && P.timing.avgMs > 0 ? (L.timing.avgMs / P.timing.avgMs).toFixed(2) + 'x' : '-';
+    document.getElementById('proj-summary').innerHTML = '<div class="proj-summary">' +
+        projStat('Fields', d.identicalFields ? 'identical (' + d.both + ')' : d.both + ' same, ' + d.legacyOnly + ' legacy-only, ' + d.planOnly + ' PLAN-only') +
+        projStat('Order', d.sameOrder ? 'same' : 'differs') +
+        projStat('Path engine', L.pathStrategy) +
+        projStat('Legacy', projTiming(L)) + projStat('PLAN', projTiming(P)) +
+        projStat('Legacy / PLAN (avg)', speed) +
+        '</div><div style="font-size:0.75rem;color:#64748b">Legacy plan: ' + escapeHtml(projActions(L)) + '<br>PLAN plan: ' + escapeHtml(projActions(P)) + '</div>';
+    let html = '<div class="checkbox-group"><label><input type="checkbox" id="proj-only-diff" onchange="projFilterDiff()"> Only differences</label></div>';
+    html += '<div class="proj-wrap"><table class="proj-table" id="proj-diff-table"><thead><tr><th>Legacy #</th><th>PLAN #</th>' + PROJ_HEAD + '</tr></thead><tbody>';
+    d.rows.forEach(f => {
+        const moved = f.status === 'both' && f.legacyPos !== f.planPos;
+        const cls = f.status === 'both' ? (moved ? 'moved' : 'same') : f.status;
+        html += '<tr class="' + cls + '"><td class="pos">' + (f.legacyPos == null ? '-' : f.legacyPos) + '</td><td class="pos">' + (f.planPos == null ? '-' : f.planPos) + '</td>' + projCells(f) + '</tr>';
+    });
+    html += '</tbody></table></div>';
+    document.getElementById('proj-result').innerHTML = html;
+}
+
+function projFilterDiff() {
+    const only = document.getElementById('proj-only-diff').checked;
+    document.querySelectorAll('#proj-diff-table tbody tr').forEach(tr => {
+        tr.style.display = only && tr.classList.contains('same') ? 'none' : '';
+    });
+}
+
 // ─── Init ─────────────────────────────────────────────────────────
+loadEngines();
 loadStatus();
 loadTypes();
 checkSearchStatus();
