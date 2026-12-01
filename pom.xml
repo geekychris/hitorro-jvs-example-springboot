@@ -25,6 +25,11 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <hitorro.version>4.0.0</hitorro.version>
+        <!-- The engine switches (Project page, /api/admin/engines) need the runtime-switch changes in
+             hitorro-core and hitorro-jsontypesystem (4.1.1: Propaccess.setStrategy, engine-aware plan
+             cache) and hitorro-index 4.1.0 (Lucene indexing on the PLAN engine, HITORRO-4). -->
+        <hitorro.engines.version>4.1.1-SNAPSHOT</hitorro.engines.version>
+        <hitorro.index.version>4.1.0</hitorro.index.version>
     </properties>
 
     <repositories>
@@ -447,11 +452,22 @@
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
+        <!-- HiTorro core (Propaccess path engine) -->
+        <dependency>
+            <groupId>com.hitorro</groupId>
+            <artifactId>hitorro-core</artifactId>
+            <version>${hitorro.engines.version}</version>
+            <exclusions>
+                <exclusion><groupId>org.slf4j</groupId><artifactId>slf4j-reload4j</artifactId></exclusion>
+                <exclusion><groupId>ch.qos.reload4j</groupId><artifactId>reload4j</artifactId></exclusion>
+            </exclusions>
+        </dependency>
+
         <!-- HiTorro JVS - Type system, projections, and NLP -->
         <dependency>
             <groupId>com.hitorro</groupId>
             <artifactId>hitorro-jsontypesystem</artifactId>
-            <version>${hitorro.version}</version>
+            <version>${hitorro.engines.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.slf4j</groupId>
@@ -466,7 +482,7 @@
 
         <!-- HiTorro Index - Lucene-based indexing and search -->
         <dependency>
-            <groupId>com.hitorro</groupId><artifactId>hitorro-index</artifactId><version>${hitorro.version}</version>
+            <groupId>com.hitorro</groupId><artifactId>hitorro-index</artifactId><version>${hitorro.index.version}</version>
             <exclusions>
                 <exclusion><groupId>org.slf4j</groupId><artifactId>slf4j-reload4j</artifactId></exclusion>
             </exclusions>
