@@ -1,5 +1,7 @@
+com/hitorro/jvs/example/projection/EngineSettings$ProjectionEngineChoice.class
 com/hitorro/jvs/example/JvsEnrichMapper$GroupTagPredicate.class
 com/hitorro/jvs/example/JvsController.class
+com/hitorro/jvs/example/projection/EngineSettings.class
 com/hitorro/jvs/example/RetrievalController$3.class
 com/hitorro/jvs/example/JvsEnrichMapper$GroupTagNullPredicate.class
 com/hitorro/jvs/example/RetrievalController.class
@@ -11,13 +13,16 @@ com/hitorro/jvs/example/NdjsonPipelineController.class
 com/hitorro/jvs/example/JvsEnrichMapper.class
 com/hitorro/jvs/example/DocumentStoreService.class
 com/hitorro/jvs/example/FeatureController.class
+com/hitorro/jvs/example/projection/IndexProjectionController.class
 com/hitorro/jvs/example/RetrievalController$1.class
 com/hitorro/jvs/example/RetrievalController$2.class
 com/hitorro/jvs/example/FeatureController$FeatureDefinition.class
 com/hitorro/jvs/example/NdjsonPipelineService.class
 com/hitorro/jvs/example/WireTransportController.class
 com/hitorro/jvs/example/SearchController.class
+com/hitorro/jvs/example/projection/IndexProjectionService.class
 com/hitorro/jvs/example/UnitTimeController.class
+com/hitorro/jvs/example/JsonConfig.class
 com/hitorro/jvs/example/JvsExampleApplication.class
 com/hitorro/jvs/example/RetrievalController$IndexMeta.class
 com/hitorro/jvs/example/SearchService.class

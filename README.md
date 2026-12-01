@@ -909,8 +909,31 @@ The app includes a single-page interactive UI at [http://localhost:8080](http://
 | **Retrieval** | Create multiple indexes, load documents, execute retrieval pipelines with configurable stages (search, fetch, enrich, paginate, facets) |
 | **Features** | Extract features from documents, build feature index, query features by docId |
 | **Unit Time** | View system info, run performance benchmarks with optional filtering |
+| **Project** | Project one document (pasted, or a demo document) to the Lucene fields the index writer would add, with the legacy or PLAN projection engine or both side by side: field, value, Lucene field class, index method, stored/indexed/tokenized/doc values, analyzer, differences highlighted, and timings |
 
 The UI includes real-time status indicators for the type system, Ollama availability, and index state. JSON results are displayed with syntax highlighting and tree navigation.
+
+### Engine switches
+
+The header has two selectors that change HiTorro's engines while the app runs (JVM-wide):
+
+- **Projection**: `LEGACY` (default) or `PLAN`, the projection engine of HITORRO-4 (`hitorro.projection.engine`).
+- **Path**: `LEGACY`/`OPTIMIZED` (default, the old engine) or `NEW`, the Propaccess path engine of HITORRO-2
+  (`hitorro.propaccess.strategy`).
+
+The same switch over REST:
+
+```bash
+curl localhost:8080/api/admin/engines
+curl -X PUT localhost:8080/api/admin/engines -H 'Content-Type: application/json' \
+     -d '{"projectionEngine":"PLAN","pathStrategy":"NEW"}'
+# project a document: engine LEGACY | PLAN | BOTH | CURRENT, pathStrategy LEGACY | OPTIMIZED | NEW | CURRENT
+curl -X POST localhost:8080/api/jvs/project -H 'Content-Type: application/json' \
+     -d '{"doc": {...}, "engine": "BOTH", "pathStrategy": "CURRENT", "repeat": 50}'
+```
+
+Switching at runtime needs hitorro-core and hitorro-jsontypesystem 4.1.1 (`Propaccess.setStrategy`, and a plan
+cache that keeps one plan per projection engine). The `-D` system properties still set the starting values.
 
 ---
 

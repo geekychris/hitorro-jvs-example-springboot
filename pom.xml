@@ -25,10 +25,12 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <hitorro.version>4.0.0</hitorro.version>
-        <!-- hitorro-index 4.1.0 builds its Lucene plans on hitorro-jsontypesystem 4.1.0 and hitorro-core
-             4.1.0, which must be declared here: hitorro-streams (declared first) would otherwise pull in
-             hitorro-core 4.0.0. 4.1.0 refuses an index method that lucene_fields.json doesn't define,
-             where 4.0.0 silently indexed nothing (HITORRO-4, HITORRO-6). -->
+        <!-- The engine switches (Project page, /api/admin/engines) need hitorro-core and
+             hitorro-jsontypesystem 4.1.1 (Propaccess.setStrategy, engine-aware plan cache). Both are
+             declared here: hitorro-streams (declared first) would otherwise pull in hitorro-core 4.0.0.
+             hitorro-index 4.1.0 builds Lucene plans on the PLAN engine (HITORRO-4) and refuses an index
+             method that lucene_fields.json doesn't define, where 4.0.0 silently indexed nothing (HITORRO-6). -->
+        <hitorro.engines.version>4.1.1</hitorro.engines.version>
         <hitorro.index.version>4.1.0</hitorro.index.version>
     </properties>
 
@@ -452,11 +454,11 @@
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
-        <!-- HiTorro core (Propaccess path engine), at the version hitorro-jsontypesystem 4.1.0 needs -->
+        <!-- HiTorro core (Propaccess path engine) -->
         <dependency>
             <groupId>com.hitorro</groupId>
             <artifactId>hitorro-core</artifactId>
-            <version>${hitorro.index.version}</version>
+            <version>${hitorro.engines.version}</version>
             <exclusions>
                 <exclusion><groupId>org.slf4j</groupId><artifactId>slf4j-reload4j</artifactId></exclusion>
                 <exclusion><groupId>ch.qos.reload4j</groupId><artifactId>reload4j</artifactId></exclusion>
@@ -467,7 +469,7 @@
         <dependency>
             <groupId>com.hitorro</groupId>
             <artifactId>hitorro-jsontypesystem</artifactId>
-            <version>${hitorro.index.version}</version>
+            <version>${hitorro.engines.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.slf4j</groupId>
