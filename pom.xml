@@ -25,9 +25,11 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <hitorro.version>4.0.0</hitorro.version>
-        <!-- The engine switches (Project page, /api/admin/engines) need the runtime-switch changes in
-             hitorro-core and hitorro-jsontypesystem (4.1.1: Propaccess.setStrategy, engine-aware plan
-             cache) and hitorro-index 4.1.0 (Lucene indexing on the PLAN engine, HITORRO-4). -->
+        <!-- The engine switches (Project page, /api/admin/engines) need hitorro-core and
+             hitorro-jsontypesystem 4.1.1 (Propaccess.setStrategy, engine-aware plan cache). Both are
+             declared here: hitorro-streams (declared first) would otherwise pull in hitorro-core 4.0.0.
+             hitorro-index 4.1.0 builds Lucene plans on the PLAN engine (HITORRO-4) and refuses an index
+             method that lucene_fields.json doesn't define, where 4.0.0 silently indexed nothing (HITORRO-6). -->
         <hitorro.engines.version>4.1.1</hitorro.engines.version>
         <hitorro.index.version>4.1.0</hitorro.index.version>
     </properties>
