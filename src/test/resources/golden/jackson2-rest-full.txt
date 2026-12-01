@@ -40,7 +40,7 @@ HT_BIN config (file sha256):
   config/implementations.json 8f54d163dfa6
   config/importer.json 0c5bc5056b58
   config/jsonconfigs/lucene/lucene_fields.json 9792eb870639
-  config/jsonconfigs/lucene_fields.json b675b965070a
+  config/jsonconfigs/lucene_fields.json 370dfb5d88be
   config/jsonconfigs/solr_fields.json 40b9ce407b72
   config/log4j.json 3acfd98b041b
   config/log4j.properties 9f1e36cb5298

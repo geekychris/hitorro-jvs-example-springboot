@@ -25,6 +25,11 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <hitorro.version>4.0.0</hitorro.version>
+        <!-- hitorro-index 4.1.0 builds its Lucene plans on hitorro-jsontypesystem 4.1.0 and hitorro-core
+             4.1.0, which must be declared here: hitorro-streams (declared first) would otherwise pull in
+             hitorro-core 4.0.0. 4.1.0 refuses an index method that lucene_fields.json doesn't define,
+             where 4.0.0 silently indexed nothing (HITORRO-4, HITORRO-6). -->
+        <hitorro.index.version>4.1.0</hitorro.index.version>
     </properties>
 
     <repositories>
@@ -447,11 +452,22 @@
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
+        <!-- HiTorro core (Propaccess path engine), at the version hitorro-jsontypesystem 4.1.0 needs -->
+        <dependency>
+            <groupId>com.hitorro</groupId>
+            <artifactId>hitorro-core</artifactId>
+            <version>${hitorro.index.version}</version>
+            <exclusions>
+                <exclusion><groupId>org.slf4j</groupId><artifactId>slf4j-reload4j</artifactId></exclusion>
+                <exclusion><groupId>ch.qos.reload4j</groupId><artifactId>reload4j</artifactId></exclusion>
+            </exclusions>
+        </dependency>
+
         <!-- HiTorro JVS - Type system, projections, and NLP -->
         <dependency>
             <groupId>com.hitorro</groupId>
             <artifactId>hitorro-jsontypesystem</artifactId>
-            <version>${hitorro.version}</version>
+            <version>${hitorro.index.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.slf4j</groupId>
@@ -466,7 +482,7 @@
 
         <!-- HiTorro Index - Lucene-based indexing and search -->
         <dependency>
-            <groupId>com.hitorro</groupId><artifactId>hitorro-index</artifactId><version>${hitorro.version}</version>
+            <groupId>com.hitorro</groupId><artifactId>hitorro-index</artifactId><version>${hitorro.index.version}</version>
             <exclusions>
                 <exclusion><groupId>org.slf4j</groupId><artifactId>slf4j-reload4j</artifactId></exclusion>
             </exclusions>

@@ -985,6 +985,15 @@ The app cannot find `config/types/` or `data/`. Solutions:
 - Run from within the hitorro root: `cd /path/to/hitorro && mvn spring-boot:run -pl hitorro-jvs-example-springboot`
 - The app will still start -- type-dependent features will return error messages instead of crashing
 
+### "Cannot build Lucene index plan … index method '…' has no entry in lucene_fields.json"
+
+hitorro-index 4.1.0 refuses to index a type whose fields use an index method (`text`, `identifier`,
+`long`, `boolean`, …) that `$HT_BIN/config/jsonconfigs/lucene_fields.json` doesn't define; 4.0.0 silently
+indexed nothing for such fields. This app ships that file in `config/jsonconfigs/` (used when `HT_BIN` is
+this directory, as in the tests). With `HT_BIN` pointing at a hitorro-all copy, that copy's
+`config/jsonconfigs/lucene_fields.json` must define every method the types use, including `boolean`
+(`demo_product.in_stock`).
+
 ### "Translation unavailable"
 
 Ollama is not running or not reachable. Solutions:
