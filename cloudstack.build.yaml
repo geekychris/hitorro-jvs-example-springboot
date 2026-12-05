@@ -1,0 +1,6 @@
+stack: spring-boot-postgres
+commands:
+  setup: mkdir -p .mvn-repo
+  verify: mvn -B -s settings.xml -Dmaven.repo.local="$PWD/.mvn-repo" verify
+environment:
+  env: {TZ: UTC}

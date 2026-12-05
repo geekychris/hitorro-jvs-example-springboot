@@ -1,0 +1,4 @@
+target/
+.mvn-repo/
+data/kvstore/
+data/retrieval-kvstore/
