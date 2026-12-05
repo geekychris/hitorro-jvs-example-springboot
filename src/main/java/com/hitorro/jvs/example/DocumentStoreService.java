@@ -9,6 +9,7 @@ import com.hitorro.kvstore.TypedKVStore;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -23,9 +24,9 @@ public class DocumentStoreService {
     private TypedKVStore<JsonNode> store;
     private boolean open = false;
 
-    public DocumentStoreService() {
+    public DocumentStoreService(@Value("${jvs.kvstore.path:data/kvstore}") String path) {
         try {
-            String dbPath = new File("data/kvstore").getAbsolutePath();
+            String dbPath = new File(path).getAbsolutePath();
             DatabaseConfig config = DatabaseConfig.builder(dbPath).build();
             KVStore kvStore = new RocksDBStore(config);
             store = new TypedKVStore<>(kvStore, JsonNode.class);

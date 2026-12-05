@@ -60,6 +60,7 @@ abstract class AbstractGoldenRestTest {
     private static final Path GIT_META = Path.of("data/git-metadata.json");
     private static final Map<Path, byte[]> saved = new LinkedHashMap<>();
     private static String previousOllama;
+    private static final Path KV_ROOT = Path.of("target/golden-kv").toAbsolutePath();
 
     @Autowired
     private MockMvc mvc;
@@ -71,6 +72,11 @@ abstract class AbstractGoldenRestTest {
     static void setUp() throws Exception {
         previousOllama = System.getProperty("ollama.url");
         System.setProperty("ollama.url", "http://127.0.0.1:9");
+        // fresh RocksDB directories per run, so the KVStore opens and the result does not depend on committed state
+        deleteTree(KV_ROOT);
+        Files.createDirectories(KV_ROOT);
+        System.setProperty("jvs.kvstore.path", KV_ROOT.resolve(mode + "-kvstore").toString());
+        System.setProperty("jvs.retrieval-kvstore.path", KV_ROOT.resolve(mode + "-retrieval-kvstore").toString());
         // the app writes these files (some are committed): put them back afterwards
         for (String f : WRITTEN_FILES) save(Path.of("data", f));
         save(GIT_META);
@@ -82,9 +88,18 @@ abstract class AbstractGoldenRestTest {
     static void tearDown() throws IOException {
         if (previousOllama == null) System.clearProperty("ollama.url");
         else System.setProperty("ollama.url", previousOllama);
+        System.clearProperty("jvs.kvstore.path");
+        System.clearProperty("jvs.retrieval-kvstore.path");
         for (var e : saved.entrySet()) {
             if (e.getValue() == null) Files.deleteIfExists(e.getKey());
             else Files.write(e.getKey(), e.getValue());
+        }
+    }
+
+    private static void deleteTree(Path root) throws IOException {
+        if (!Files.exists(root)) return;
+        try (var walk = Files.walk(root)) {
+            for (Path p : (Iterable<Path>) walk.sorted(java.util.Comparator.reverseOrder())::iterator) Files.delete(p);
         }
     }
 
@@ -114,6 +129,10 @@ abstract class AbstractGoldenRestTest {
                 .replace(Path.of("").toAbsolutePath().toString(), "<APP>")
                 .replace(Path.of("").toAbsolutePath().getParent().toString(), "<APP_PARENT>")
                 // Lucene lists its SPI names from a hash set: the order changes between runs
+                // the unittime status reports the host JVM and OS: the goldens were recorded on macOS
+                .normalizer(s -> s.replaceAll("\"jvmVersion\":\"[^\"]*\"", "\"jvmVersion\":\"<jvm>\"")
+                        .replaceAll("\"osName\":\"[^\"]*\"", "\"osName\":\"<os>\"")
+                        .replaceAll("\"osArch\":\"[^\"]*\"", "\"osArch\":\"<arch>\""))
                 .normalizer(s -> s.replaceAll("supports the following names: \\[[^\\]]*\\]", "supports the following names: [...]"))
                 // Accepted difference: the parse error JVS.read reports is Jackson's own message, which names
                 // the Jackson 3 exception class and location format ("byte offset" instead of "line, column").

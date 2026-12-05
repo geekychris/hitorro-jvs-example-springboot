@@ -67,6 +67,9 @@ public class RetrievalController {
     private TypedKVStore<JsonNode> typedKvStore;
     private boolean useRemoteTransport = false;
 
+    @org.springframework.beans.factory.annotation.Value("${jvs.retrieval-kvstore.path:data/retrieval-kvstore}")
+    private String retrievalKvPath;
+
     public RetrievalController(NdjsonPipelineService pipelineService, JvsService jvsService) {
         this.pipelineService = pipelineService;
         this.jvsService = jvsService;
@@ -352,7 +355,7 @@ public class RetrievalController {
         Map<String, Object> result = new LinkedHashMap<>();
         try {
             if (typedKvStore == null) {
-                File kvDir = new File("data/retrieval-kvstore");
+                File kvDir = new File(retrievalKvPath);
                 kvDir.mkdirs();
                 DatabaseConfig dbConfig = DatabaseConfig.builder(kvDir.getAbsolutePath())
                         .createIfMissing(true).build();

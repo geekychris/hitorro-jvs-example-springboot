@@ -888,7 +888,7 @@ content-type:
 ### unittime status
 status: 200
 content-type: application/json
-{"cpuGhz":0,"jvmVersion":"21.0.7","osName":"Mac OS X","osArch":"aarch64","timerCount":84}
+{"cpuGhz":0,"jvmVersion":"<jvm>","osName":"<os>","osArch":"<arch>","timerCount":84}
 
 ### unittime categories
 status: 200
