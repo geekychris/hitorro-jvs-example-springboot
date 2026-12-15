@@ -4,6 +4,14 @@
 
 # HiTorro JVS Spring Boot Example
 
+> **Superseded by [hitorro-example-springboot](https://github.com/geekychris/hitorro-example-springboot), the HiTorro runtime.**
+> Its features now live there (HITORRO-82), each behind a page in its React UI, behind authentication, and new
+> development happens there:
+> NER/NLP enrichment `/api/nlp`, retrieval `/api/retrieval`, features `/api/features`, NDJSON pipelines `/api/jvs/pipeline`,
+> unit time `/api/unittime`, wire transport `/api/wire` (moved from `/api/search`, `/api/documents`, `/api/health`),
+> plus `/api/jvs`, `/api/jvs/search`, `/api/jvs/viewer`, `/api/jvs/project`. See that repo's `docs/jvs-playground.md`.
+> This repository is kept as is and is not archived; that is a separate decision.
+
 A comprehensive Spring Boot application demonstrating the **hitorro-jsontypesystem** library with integrated Lucene search, RocksDB document storage, multi-language NLP enrichment, NER (Named Entity Recognition via MaxEnt and ONNX transformer models), AI-powered translation, feature extraction, performance benchmarking, and NDJSON document processing pipelines.
 
 This application serves as both a reference implementation and an interactive playground for exploring the HiTorro type system and NLP capabilities.
